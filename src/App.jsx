@@ -1,113 +1,116 @@
 import React, { useState } from 'react';
-import './App.css'; // Создай этот файл для базовых стилей, если нужно
+import './App.css';
 
-// --- Компонент карточки путешествия ---
-const TripCard = ({ trip, onLike }) => {
-  return (
-    <div style={{ border: '1px solid #ccc', padding: '15px', margin: '10px 0', borderRadius: '8px' }}>
-      <h3>{trip.title}</h3>
-      <p><strong>Страна:</strong> {trip.country}</p>
-      <p>{trip.description}</p>
-      <button onClick={() => onLike(trip.id)}>
-        ❤️ Нравится ({trip.likes})
-      </button>
-    </div>
-  );
-};
+// Данные для каталога (можно дополнять)
+const initialTrips = [
+  { 
+    id: 1, 
+    title: "Тропический рай", 
+    country: "Мальдивы", 
+    img: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=800&q=80" 
+  },
+  { 
+    id: 2, 
+    title: "Огни Токио", 
+    country: "Япония", 
+    img: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80" 
+  },
+  { 
+    id: 3, 
+    title: "Величие Альп", 
+    country: "Швейцария", 
+    img: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80" 
+  },
+  { 
+    id: 4, 
+    title: "Тайны Рима", 
+    country: "Италия", 
+    img: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=80" 
+  },
+  { 
+    id: 5, 
+    title: "Золотые пески", 
+    country: "Египет", 
+    img: "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=80" 
+  },
+  { 
+    id: 6, 
+    title: "Северное сияние", 
+    country: "Исландия", 
+    img: "https://images.unsplash.com/photo-1476610182048-b716b8518aae?auto=format&fit=crop&w=800&q=80" 
+  }
+];
 
-// --- Компонент формы добавления ---
-const AddTripForm = ({ onAdd }) => {
-  const [country, setCountry] = useState('');
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+function App() {
+  const [search, setSearch] = useState("");
+  const [likedTrips, setLikedTrips] = useState([]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!country.trim() || !title.trim() || !description.trim()) return;
-    
-    onAdd({ country, title, description });
-    
-    // Очищаем форму после добавления
-    setCountry('');
-    setTitle('');
-    setDescription('');
-  };
-
-  return (
-    <form onSubmit={handleSubmit} style={{ marginBottom: '20px', padding: '15px', background: '#f9f9f9' }}>
-      <h3>Добавить новое путешествие</h3>
-      <div>
-        <input placeholder="Страна" value={country} onChange={e => setCountry(e.target.value)} required />
-      </div>
-      <div style={{ margin: '10px 0' }}>
-        <input placeholder="Название" value={title} onChange={e => setTitle(e.target.value)} required />
-      </div>
-      <div>
-        <textarea placeholder="Краткое описание" value={description} onChange={e => setDescription(e.target.value)} required />
-      </div>
-      <button type="submit" style={{ marginTop: '10px' }}>Добавить</button>
-    </form>
-  );
-};
-
-// --- Главный компонент App ---
-export default function App() {
-  // Исходные данные для наглядности
-  const [trips, setTrips] = useState([
-    { id: 1, country: 'Италия', title: 'Римские каникулы', description: 'Незабываемая поездка в вечный город.', likes: 5 },
-    { id: 2, country: 'Франция', title: 'Огни Парижа', description: 'Выходные у Эйфелевой башни.', likes: 12 },
-  ]);
-  
-  const [filterQuery, setFilterQuery] = useState('');
-
-  // Функция добавления нового путешествия
-  const handleAddTrip = (newTripData) => {
-    const newTrip = {
-      ...newTripData,
-      id: Date.now(), // Генерируем простой уникальный ID
-      likes: 0
-    };
-    setTrips([...trips, newTrip]);
-  };
-
-  // Функция обработки лайков
+  // Функция переключения лайка
   const handleLike = (id) => {
-    setTrips(trips.map(trip => 
-      trip.id === id ? { ...trip, likes: trip.likes + 1 } : trip
-    ));
+    if (likedTrips.includes(id)) {
+      setLikedTrips(likedTrips.filter(tripId => tripId !== id));
+    } else {
+      setLikedTrips([...likedTrips, id]);
+    }
   };
 
-  // Фильтрация списка по стране (без учета регистра)
-  const filteredTrips = trips.filter(trip => 
-    trip.country.toLowerCase().includes(filterQuery.toLowerCase())
+  // Логика поиска
+  const filteredTrips = initialTrips.filter(trip =>
+    trip.country.toLowerCase().includes(search.toLowerCase()) ||
+    trip.title.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-    <div style={{ maxWidth: '600px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-      <h1>Каталог путешествий ✈️</h1>
-
-      <AddTripForm onAdd={handleAddTrip} />
-
-      <div style={{ marginBottom: '20px' }}>
-        <label><strong>Фильтр по стране: </strong></label>
+    <div className="container">
+      <header>
+        <h1>Travel Catalog</h1>
+        <p className="subtitle">Открой для себя мир с ИУК2-42Б</p>
+      </header>
+      
+      <div className="search-container">
         <input 
           type="text" 
-          placeholder="Введите страну..." 
-          value={filterQuery} 
-          onChange={(e) => setFilterQuery(e.target.value)} 
+          className="search-box"
+          placeholder="Поиск по странам или названиям..." 
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
-      <div>
-        <h2>Список путешествий:</h2>
+      <div className="grid">
         {filteredTrips.length > 0 ? (
           filteredTrips.map(trip => (
-            <TripCard key={trip.id} trip={trip} onLike={handleLike} />
+            <div key={trip.id} className="card">
+              <div className="card-img-wrapper">
+                <span className="card-tag">{trip.country}</span>
+                <img src={trip.img} alt={trip.title} className="card-img" />
+              </div>
+              
+              <div className="card-content">
+                <h3>{trip.title}</h3>
+                <div className="card-footer">
+                  <button 
+                    className={`like-btn ${likedTrips.includes(trip.id) ? 'active' : ''}`}
+                    onClick={() => handleLike(trip.id)}
+                  >
+                    {likedTrips.includes(trip.id) ? '❤️' : '🤍'}
+                  </button>
+                  <a href="#" className="details-link" onClick={(e) => e.preventDefault()}>
+                    Подробнее →
+                  </a>
+                </div>
+              </div>
+            </div>
           ))
         ) : (
-          <p>Путешествия не найдены.</p>
+          <div style={{ textAlign: 'center', gridColumn: '1/-1', padding: '50px', color: '#888' }}>
+            <h2>Ничего не нашли... ✈️</h2>
+            <p>Попробуйте изменить запрос</p>
+          </div>
         )}
       </div>
     </div>
   );
 }
+
+export default App;
