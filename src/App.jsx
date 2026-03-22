@@ -1,61 +1,78 @@
 import React, { useState } from 'react';
 import './App.css';
 
-// Данные для каталога (можно дополнять)
+// Исходные данные со счетчиком лайков и описанием
 const initialTrips = [
   { 
     id: 1, 
     title: "Тропический рай", 
     country: "Мальдивы", 
-    img: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=800&q=80" 
+    img: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=800&q=80",
+    description: "Белоснежные пляжи, кристально чистая вода и бунгало прямо над океаном. Идеальное место для релаксации и дайвинга.",
+    likes: 15
   },
   { 
     id: 2, 
     title: "Огни Токио", 
     country: "Япония", 
-    img: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80" 
-  },
-  { 
-    id: 3, 
-    title: "Величие Альп", 
-    country: "Швейцария", 
-    img: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80" 
-  },
-  { 
-    id: 4, 
-    title: "Тайны Рима", 
-    country: "Италия", 
-    img: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=80" 
-  },
-  { 
-    id: 5, 
-    title: "Золотые пески", 
-    country: "Египет", 
-    img: "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=80" 
-  },
-  { 
-    id: 6, 
-    title: "Северное сияние", 
-    country: "Исландия", 
-    img: "https://images.unsplash.com/photo-1476610182048-b716b8518aae?auto=format&fit=crop&w=800&q=80" 
+    img: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80",
+    description: "Невероятный мегаполис, где древние храмы соседствуют с неоновыми небоскребами и передовыми технологиями.",
+    likes: 42
   }
 ];
 
 function App() {
+  const [trips, setTrips] = useState(initialTrips); // Состояние всех карточек
   const [search, setSearch] = useState("");
-  const [likedTrips, setLikedTrips] = useState([]);
+  const [likedTrips, setLikedTrips] = useState([]); // ID карточек, которые лайкнул ТЫ
+  const [expandedCards, setExpandedCards] = useState([]); // ID раскрытых карточек
+  
+  // Состояние для формы добавления
+  const [newTrip, setNewTrip] = useState({ title: '', country: '', img: '', description: '' });
 
-  // Функция переключения лайка
+  // Логика лайков (меняет цвет сердечка и увеличивает счетчик)
   const handleLike = (id) => {
-    if (likedTrips.includes(id)) {
-      setLikedTrips(likedTrips.filter(tripId => tripId !== id));
+    const isLiked = likedTrips.includes(id);
+    
+    // Добавляем или убираем лайк пользователя
+    setLikedTrips(isLiked ? likedTrips.filter(tripId => tripId !== id) : [...likedTrips, id]);
+    
+    // Изменяем счетчик в самой карточке
+    setTrips(trips.map(trip => {
+      if (trip.id === id) {
+        return { ...trip, likes: isLiked ? trip.likes - 1 : trip.likes + 1 };
+      }
+      return trip;
+    }));
+  };
+
+  // Логика кнопки "Подробнее"
+  const toggleDetails = (id) => {
+    if (expandedCards.includes(id)) {
+      setExpandedCards(expandedCards.filter(cardId => cardId !== id));
     } else {
-      setLikedTrips([...likedTrips, id]);
+      setExpandedCards([...expandedCards, id]);
     }
   };
 
+  // Обработка добавления новой карточки
+  const handleAddTrip = (e) => {
+    e.preventDefault(); // Останавливаем перезагрузку страницы
+    if (!newTrip.title || !newTrip.country) return; // Простейшая проверка
+
+    const tripToAdd = {
+      id: Date.now(), // Уникальный ID
+      ...newTrip,
+      likes: 0,
+      img: newTrip.img || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80' // Картинка по умолчанию
+    };
+
+    setTrips([tripToAdd, ...trips]); // Добавляем в начало списка
+    setNewTrip({ title: '', country: '', img: '', description: '' }); // Очищаем форму
+  };
+
   // Логика поиска
-  const filteredTrips = initialTrips.filter(trip =>
+  const filteredTrips = trips.filter(trip =>
     trip.country.toLowerCase().includes(search.toLowerCase()) ||
     trip.title.toLowerCase().includes(search.toLowerCase())
   );
@@ -63,10 +80,35 @@ function App() {
   return (
     <div className="container">
       <header>
-        <h1>Travel Catalog</h1>
-        <p className="subtitle">Открой для себя мир с ИУК2-42Б</p>
+        <h1>Каталог путешествий</h1>
+        <p className="subtitle">Открой для себя мир с нашей компанией</p>
       </header>
       
+      {/* ФОРМА ДОБАВЛЕНИЯ ПУТЕШЕСТВИЯ */}
+      <form className="add-form" onSubmit={handleAddTrip}>
+        <h2>Добавить новое путешествие</h2>
+        <div className="form-inputs">
+          <input 
+            type="text" placeholder="Название (напр. Горное эхо)" value={newTrip.title} required
+            onChange={(e) => setNewTrip({...newTrip, title: e.target.value})}
+          />
+          <input 
+            type="text" placeholder="Страна" value={newTrip.country} required
+            onChange={(e) => setNewTrip({...newTrip, country: e.target.value})}
+          />
+          <input 
+            type="text" placeholder="Ссылка на картинку (URL)" value={newTrip.img}
+            onChange={(e) => setNewTrip({...newTrip, img: e.target.value})}
+          />
+        </div>
+        <textarea 
+          placeholder="Краткое описание" value={newTrip.description} required
+          onChange={(e) => setNewTrip({...newTrip, description: e.target.value})}
+        />
+        <button type="submit" className="submit-btn">Добавить в каталог</button>
+      </form>
+
+      {/* ПОИСК */}
       <div className="search-container">
         <input 
           type="text" 
@@ -77,6 +119,7 @@ function App() {
         />
       </div>
 
+      {/* КАРТОЧКИ */}
       <div className="grid">
         {filteredTrips.length > 0 ? (
           filteredTrips.map(trip => (
@@ -88,16 +131,23 @@ function App() {
               
               <div className="card-content">
                 <h3>{trip.title}</h3>
+                
+                {/* Раскрывающееся описание */}
+                {expandedCards.includes(trip.id) && (
+                  <p className="description">{trip.description}</p>
+                )}
+
                 <div className="card-footer">
                   <button 
                     className={`like-btn ${likedTrips.includes(trip.id) ? 'active' : ''}`}
                     onClick={() => handleLike(trip.id)}
                   >
-                    {likedTrips.includes(trip.id) ? '❤️' : '🤍'}
+                    {likedTrips.includes(trip.id) ? '❤️' : '🤍'} 
+                    <span className="like-count">{trip.likes}</span>
                   </button>
-                  <a href="#" className="details-link" onClick={(e) => e.preventDefault()}>
-                    Подробнее →
-                  </a>
+                  <button className="details-link" onClick={() => toggleDetails(trip.id)}>
+                    {expandedCards.includes(trip.id) ? 'Скрыть ↑' : 'Подробнее ↓'}
+                  </button>
                 </div>
               </div>
             </div>
